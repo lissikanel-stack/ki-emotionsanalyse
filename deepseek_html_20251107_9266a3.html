@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KI-Emotionsanalyse | Futuristisches Quiz</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+</head>
+<body class="js">
+    <!-- Blob Background Container -->
+    <div id="blob_container">
+        <canvas id="blobCanvas"></canvas>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor">
+        <div class="cursor__inner cursor-circle"></div>
+        <div class="cursor__inner cursor-dot"></div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero main-section">
+        <div class="container">
+            <div class="box box-header animated">
+                <h1 id="intro" class="text-reveal">
+                    <i class="no-wrap">
+                        <span style="--delay: 0ms">K</span><span style="--delay: 30ms">I</span>
+                    </i>
+                    <i class="no-wrap">
+                        <span style="--delay: 60ms">E</span><span style="--delay: 90ms">m</span><span style="--delay: 120ms">o</span><span style="--delay: 150ms">t</span><span style="--delay: 180ms">i</span><span style="--delay: 210ms">o</span><span style="--delay: 240ms">n</span><span style="--delay: 270ms">s</span><span style="--delay: 300ms">a</span><span style="--delay: 330ms">n</span><span style="--delay: 360ms">a</span><span style="--delay: 390ms">l</span><span style="--delay: 420ms">y</span><span style="--delay: 450ms">s</span><span style="--delay: 480ms">e</span>
+                    </i>
+                </h1>
+                <div class="hero-content">
+                    <p class="text-reveal-subtitle">
+                        <span style="--delay: 600ms">Beantworte</span>
+                        <span style="--delay: 630ms">6</span>
+                        <span style="--delay: 660ms">ungewöhnliche</span>
+                        <span style="--delay: 690ms">Fragen</span>
+                        <span style="--delay: 720ms">und</span>
+                        <span style="--delay: 750ms">lass</span>
+                        <span style="--delay: 780ms">unsere</span>
+                        <span style="--delay: 810ms">KI</span>
+                        <span style="--delay: 840ms">deine</span>
+                        <span style="--delay: 870ms">Emotionen</span>
+                        <span style="--delay: 900ms">analysieren</span>
+                    </p>
+                    <button id="startQuizBtn" class="cta-button magnetic">
+                        <span class="button-text">Quiz starten</span>
+                        <span class="button-arrow">→</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quiz Section -->
+    <section id="quizSection" class="quiz-section main-section hidden">
+        <div class="container">
+            <div class="quiz-header">
+                <h2 class="text-reveal">
+                    <span style="--delay: 0ms">F</span><span style="--delay: 30ms">r</span><span style="--delay: 60ms">a</span><span style="--delay: 90ms">g</span><span style="--delay: 120ms">e</span>
+                    <span id="questionNumber" style="--delay: 150ms">1</span>
+                    <span style="--delay: 180ms">/</span>
+                    <span style="--delay: 210ms">6</span>
+                </h2>
+                <div class="webcam-container magnetic">
+                    <video id="webcam" autoplay muted></video>
+                    <button id="toggleWebcamBtn" class="icon-button magnetic">📹</button>
+                </div>
+            </div>
+
+            <div class="quiz-tabs">
+                <!-- Frage 1 -->
+                <div class="quiz-tab active" data-question="1">
+                    <h3>Was würdest du tun, wenn du unsichtbar wärst?</h3>
+                    <textarea id="answer1" placeholder="Deine Antwort..." rows="4" class="magnetic-input"></textarea>
+                    <div class="analysis-buttons">
+                        <button onclick="analyzeEmotion(1)" class="analyze-button magnetic">Emotion analysieren</button>
+                        <button onclick="analyzeVoice(1)" class="analyze-button magnetic">Stimme analysieren</button>
+                    </div>
+                    <div id="emotionResult1" class="result-box"></div>
+                    <div id="voiceResult1" class="result-box"></div>
+                </div>
+
+                <!-- Weitere Fragen 2-6 hier (aus Platzgründen gekürzt) -->
+                <div class="quiz-tab" data-question="2">
+                    <h3>Welches Tier repräsentiert deine Persönlichkeit?</h3>
+                    <textarea id="answer2" placeholder="Deine Antwort..." rows="4" class="magnetic-input"></textarea>
+                    <div class="analysis-buttons">
+                        <button onclick="analyzeEmotion(2)" class="analyze-button magnetic">Emotion analysieren</button>
+                        <button onclick="analyzeVoice(2)" class="analyze-button magnetic">Stimme analysieren</button>
+                    </div>
+                    <div id="emotionResult2" class="result-box"></div>
+                    <div id="voiceResult2" class="result-box"></div>
+                </div>
+                
+                <!-- Fragen 3-6 ähnlich strukturiert -->
+            </div>
+
+            <div class="quiz-navigation">
+                <button id="prevBtn" class="nav-button magnetic" disabled>
+                    <span>← Zurück</span>
+                </button>
+                <button id="nextBtn" class="nav-button magnetic">
+                    <span>Weiter →</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="resultsSection" class="results-section main-section hidden">
+        <div class="container">
+            <h2 class="text-reveal">
+                <span style="--delay: 0ms">D</span><span style="--delay: 30ms">e</span><span style="--delay: 60ms">i</span><span style="--delay: 90ms">n</span><span style="--delay: 120ms">e</span>
+                <span style="--delay: 150ms">E</span><span style="--delay: 180ms">r</span><span style="--delay: 210ms">g</span><span style="--delay: 240ms">e</span><span style="--delay: 270ms">b</span><span style="--delay: 300ms">n</span><span style="--delay: 330ms">i</span><span style="--delay: 360ms">s</span><span style="--delay: 390ms">s</span><span style="--delay: 420ms">e</span>
+            </h2>
+            <div class="results-container">
+                <div class="result-card magnetic">
+                    <h3>Emotionsanalyse</h3>
+                    <canvas id="emotionChart"></canvas>
+                </div>
+                <div class="result-card magnetic">
+                    <h3>Stimmungsprofil</h3>
+                    <canvas id="voiceChart"></canvas>
+                </div>
+            </div>
+            <button id="restartBtn" class="cta-button magnetic">
+                <span class="button-text">Neu starten</span>
+                <span class="button-arrow">↻</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="main-section">
+        <div class="container">
+            <div class="box">
+                <div class="footer-content">
+                    <p class="privacy-note">
+                        <span style="--delay: 0ms">Hinweis:</span>
+                        <span style="--delay: 30ms">Diese</span>
+                        <span style="--delay: 60ms">Website</span>
+                        <span style="--delay: 90ms">nutzt</span>
+                        <span style="--delay: 120ms">deine</span>
+                        <span style="--delay: 150ms">Webcam</span>
+                        <span style="--delay: 180ms">und</span>
+                        <span style="--delay: 210ms">Mikrofon</span>
+                        <span style="--delay: 240ms">nur</span>
+                        <span style="--delay: 270ms">für</span>
+                        <span style="--delay: 300ms">die</span>
+                        <span style="--delay: 330ms">Echtzeit-Analyse.</span>
+                        <span style="--delay: 360ms">Daten</span>
+                        <span style="--delay: 390ms">werden</span>
+                        <span style="--delay: 420ms"><strong>nicht</strong></span>
+                        <span style="--delay: 450ms">gespeichert.</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
